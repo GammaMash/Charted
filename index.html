@@ -329,7 +329,7 @@
   .remindnote{margin:6px 0 0; font-size:var(--fs-xs); color:var(--muted); font-weight:600; line-height:1.4;}
   .a2hs{margin:8px 0 0; font-size:var(--fs-sm); font-weight:700; line-height:1.4;}
   .a2hs a{color:var(--accent);}
-  .a2hssteps{margin:4px 0 0; font-size:var(--fs-xs); color:var(--muted); font-weight:600; line-height:1.45;}
+  .a2hssteps{margin:2px 0 0; font-size:var(--fs-xs); color:var(--muted); font-weight:600; line-height:1.35;}
   .a2hssteps[hidden]{display:none;}
   .imgdl{display:block; margin-top:8px; color:var(--accent); font-weight:800; font-size:var(--fs-md);}
   .imgdl[hidden]{display:none;}
@@ -501,7 +501,7 @@ const DEV = new URLSearchParams(location.search).has("dev");   // ?dev=1 unlocks
 const SHARE_URL = "chartedgame.com";
 const MAXG = 6;
 const EPOCH = "2026-07-20";   // public launch day = puzzle #1; one puzzle per LOCAL calendar day
-const VERSION = "2026-11-23a";  // bump on any game-logic change; version.txt must match — forces returning players off a stale cached build
+const VERSION = "2026-11-30a";  // bump on any game-logic change; version.txt must match — forces returning players off a stale cached build
 const U = DATA.universe, ORD = DATA.bucketOrder, PUZ = DATA.puzzles;
 const BOSSES = DATA.bosses || [];
 const BOSS_EPOCH = "2026-08-02";   // first boss Sunday; bosses rotate weekly from here
@@ -1396,7 +1396,7 @@ function cdTick(){
   if(r) r.textContent=label+" — "+(boss?"👑 the Sunday Boss drops at midnight.":"come back tomorrow.");
 }
 function startCountdown(){ cdTick(); clearInterval(window._cdTimer); window._cdTimer=setInterval(cdTick,1000); }
-function returnHookHTML(){
+function returnHookHTML(onCard){
   const st=liveStreak();
   const nr=nextRank(mode||"casual");
   const firstWin = st===1 && store.get("lastWin","")===todayKey();
@@ -1412,7 +1412,7 @@ function returnHookHTML(){
     streakBlock+
     `<button type="button" class="remindbtn">⏰ Add a morning reminder</button>`+
     `<p class="remindnote">Adds a daily 8 AM event to your calendar.</p>`+
-    homeScreenHTML()+
+    homeScreenHTML(onCard && firstWin)+
   `</div>`;
 }
 function isStandaloneApp(){
@@ -1431,12 +1431,16 @@ function homeScreenOffer(){
   if(deferredInstall) return "android";
   return "";
 }
-function homeScreenHTML(){
+function homeScreenHTML(firstWinCard){
   if(!homeScreenOffer()) return "";
+  // Open the steps once, on the first-win card, on iPhone. Later visits stay collapsed.
+  const expand = !!(firstWinCard && isIOSDevice() && !store.get("a2hsOnce", false));
+  if(expand) store.set("a2hsOnce", true);
   return `<p class="a2hs"><a class="a2hslink" href="#">Add CHARTED to your home screen</a></p>`+
-    `<p class="a2hssteps" hidden>On iPhone: 1. Tap the Share icon in Safari (the square with the arrow) 2. Tap Add to Home Screen</p>`;
+    `<p class="a2hssteps"${expand?"":" hidden"}>Share button, then Add to Home Screen</p>`;
 }
 let a2hsShown=false;
+let a2hsAutoSent=false;
 function countA2HS(path){
   if(DEV || !window.goatcounter || !goatcounter.count) return;
   goatcounter.count({path:path, title:"CHARTED home screen", event:true});
@@ -1445,6 +1449,9 @@ function armHomeScreen(){
   const links=document.querySelectorAll(".a2hslink");
   if(!links.length) return;
   if(!a2hsShown){ a2hsShown=true; countA2HS("a2hs-shown"); }
+  if(!a2hsAutoSent && document.querySelector(".a2hssteps:not([hidden])")){
+    a2hsAutoSent=true; countA2HS("a2hs-autoexpand");
+  }
   links.forEach(a=>{
     if(a.dataset.armed) return;
     a.dataset.armed="1";
@@ -1947,7 +1954,7 @@ function reveal(fresh){
     `<a class="imgdl" hidden download="charted.png">Download image</a>`+
     (tease?`<div class="etease">${escHTML(tease)}</div>`:"")+
     `<button id="endstory" type="button">Read the full story ↓</button>`+
-    (practice?`<div class="emeta" style="margin-top:10px"><a href="/" style="color:var(--accent);font-weight:700">Play today's chart</a></div>`:returnHookHTML())+
+    (practice?`<div class="emeta" style="margin-top:10px"><a href="/" style="color:var(--accent);font-weight:700">Play today's chart</a></div>`:returnHookHTML(true))+
     kofiLineHTML()+
     `<div class="egrid">${emojiGrid()}</div>`+
     `<div class="emeta">CHARTED ${tag} · ${modeLabel()} · ${res}</div>`+
