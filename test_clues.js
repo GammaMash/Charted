@@ -184,7 +184,7 @@ if (roll.countdownLabel(at) !== "Next chart in 8h 30m")
   bad.push({ tk: "rollover", hit: "label", text: roll.countdownLabel(at) });
 const icsSrc = ["nextEightAM", "icsPad", "icsStampLocal", "icsStampUTC", "remindICS"].map(n => extractFunction(html, n)).join("\n");
 const ics = new Function(icsSrc + "\nreturn remindICS;")()(at);
-if (!ics.includes("SUMMARY:CHARTED – new chart is up") || !ics.includes("URL:https://chartedgame.com") || !ics.includes("RRULE:FREQ=DAILY"))
+if (!ics.includes("SUMMARY:CHARTED: new chart is live") || !ics.includes("URL:https://chartedgame.com/?ref=cal") || !ics.includes("RRULE:FREQ=DAILY") || !ics.includes("TRIGGER:PT0M"))
   bad.push({ tk: "ics", hit: "body", text: ics });
 // 15:30 local is past 8:00, so the floating daily event starts tomorrow at 08:00. No Z.
 if (!/DTSTART:20261117T080000\r/.test(ics) || /DTSTART:[^\r\n]*Z/.test(ics))
