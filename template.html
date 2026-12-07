@@ -501,7 +501,7 @@ const DEV = new URLSearchParams(location.search).has("dev");   // ?dev=1 unlocks
 const SHARE_URL = "chartedgame.com";
 const MAXG = 6;
 const EPOCH = "2026-07-20";   // public launch day = puzzle #1; one puzzle per LOCAL calendar day
-const VERSION = "2026-11-30a";  // bump on any game-logic change; version.txt must match — forces returning players off a stale cached build
+const VERSION = "2026-12-07a";  // bump on any game-logic change; version.txt must match — forces returning players off a stale cached build
 const U = DATA.universe, ORD = DATA.bucketOrder, PUZ = DATA.puzzles;
 const BOSSES = DATA.bosses || [];
 const BOSS_EPOCH = "2026-08-02";   // first boss Sunday; bosses rotate weekly from here
@@ -1395,7 +1395,17 @@ function cdTick(){
   const r=document.getElementById("countdown");
   if(r) r.textContent=label+" — "+(boss?"👑 the Sunday Boss drops at midnight.":"come back tomorrow.");
 }
-function startCountdown(){ cdTick(); clearInterval(window._cdTimer); window._cdTimer=setInterval(cdTick,1000); }
+let countdownViewed=false;
+function startCountdown(){
+  cdTick();
+  clearInterval(window._cdTimer);
+  window._cdTimer=setInterval(cdTick,1000);
+  // One view for the result-card countdown. The tick itself sends nothing.
+  if(countdownViewed || !document.querySelector(".nextdue")) return;
+  countdownViewed=true;
+  if(!DEV && window.goatcounter && goatcounter.count)
+    goatcounter.count({path:"countdown-view", title:"CHARTED countdown", event:true});
+}
 function returnHookHTML(onCard){
   const st=liveStreak();
   const nr=nextRank(mode||"casual");
@@ -1410,7 +1420,7 @@ function returnHookHTML(onCard){
     `<div class="nextdue">Next chart in …</div>`+
     `<div class="cdboss"></div>`+
     streakBlock+
-    `<button type="button" class="remindbtn">⏰ Add a morning reminder</button>`+
+    `<button type="button" class="remindbtn">⏰ Remind me tomorrow</button>`+
     `<p class="remindnote">Adds a daily 8 AM event to your calendar.</p>`+
     homeScreenHTML(onCard && firstWin)+
   `</div>`;
@@ -1486,9 +1496,8 @@ function icsStampUTC(d){
   return d.getUTCFullYear()+icsPad(d.getUTCMonth()+1)+icsPad(d.getUTCDate())+"T"+icsPad(d.getUTCHours())+icsPad(d.getUTCMinutes())+icsPad(d.getUTCSeconds())+"Z";
 }
 function nextEightAM(now){
-  const start=new Date(now.getFullYear(), now.getMonth(), now.getDate(), 8, 0, 0, 0);
-  if(start.getTime()<=now.getTime()) start.setDate(start.getDate()+1);
-  return start;
+  // Always tomorrow morning, matching "Remind me tomorrow", not "the next 8:00".
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate()+1, 8, 0, 0, 0);
 }
 function remindICS(now){
   // Floating local time: no Z and no TZID, so 8:00 is 8:00 on the player's clock.
@@ -1496,18 +1505,29 @@ function remindICS(now){
   return [
     "BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//CHARTED//chartedgame.com//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH",
     "BEGIN:VEVENT","UID:charted-daily@chartedgame.com","DTSTAMP:"+icsStampUTC(now),"DTSTART:"+icsStampLocal(start),
-    "RRULE:FREQ=DAILY","SUMMARY:CHARTED – new chart is up","URL:https://chartedgame.com",
+    "RRULE:FREQ=DAILY","SUMMARY:CHARTED: new chart is live",
+    "DESCRIPTION:https://chartedgame.com/?ref=cal","URL:https://chartedgame.com/?ref=cal",
+    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:CHARTED: new chart is live","TRIGGER:PT0M","END:VALARM",
     "END:VEVENT","END:VCALENDAR",""
   ].join("\r\n");
 }
 function downloadRemind(e){
-  if(!DEV && window.goatcounter && goatcounter.count)
+  if(!DEV && window.goatcounter && goatcounter.count){
+    goatcounter.count({path:"remind-tap", title:"CHARTED remind", event:true});
     goatcounter.count({path:"remind-ics", title:"CHARTED remind", event:true});
-  const blob=new Blob([remindICS(new Date())],{type:"text/calendar"});
+  }
+  const blob=new Blob([remindICS(new Date())],{type:"text/calendar;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
   const a=document.createElement("a");
-  a.href=URL.createObjectURL(blob); a.download="charted.ics";
+  a.href=url;
+  // iPhone Safari ignores the download attribute and will not hand a blob to Calendar
+  // unless the navigation itself is the tap. Android and desktop save the file.
+  if(isIOSDevice()){
+    a.target="_blank";
+    a.rel="noopener";
+  } else a.download="charted.ics";
   document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(()=>URL.revokeObjectURL(a.href), 1500);
+  setTimeout(()=>URL.revokeObjectURL(url), 4000);
   const note=e&&e.currentTarget&&e.currentTarget.parentElement&&e.currentTarget.parentElement.querySelector(".remindnote");
   if(note) note.textContent="Reminder added — check your calendar.";
 }
@@ -1703,7 +1723,7 @@ function drawShareCard(canvas, card){
   x.font="800 40px sans-serif";
   x.textAlign="center";
   x.fillText(headline, W/2, 840);
-  if((card.streak||0)>=2){
+  if((card.streak||0)>=1){
     x.fillStyle="#a78bfa";
     x.font="700 32px sans-serif";
     x.fillText(card.streak+" day streak", W/2, 900);
@@ -1888,52 +1908,69 @@ function reveal(fresh){
     if(DEV || !window.goatcounter || !goatcounter.count) return;
     goatcounter.count({path:kind+"-"+(mode||"casual"), title:"CHARTED shared", event:true});
   }
+  function countShareExact(path){
+    if(DEV || !window.goatcounter || !goatcounter.count) return;
+    goatcounter.count({path:path, title:"CHARTED shared", event:true});
+  }
   function offerImageDownload(blob){
     if(!blob) return;
     const url=URL.createObjectURL(blob);
     document.querySelectorAll(".imgdl").forEach(a=>{ a.href=url; a.hidden=false; });
   }
-  async function textFallback(blob){
+  function textFallback(blob){
+    countShareExact("share-fallback");
     const copied=()=>{ countShare("share-text"); copyShare(); offerImageDownload(blob); };
-    if(navigator.share){
-      try{
-        await navigator.share({text:shareTxt});
-        countShare("share-text");
-        showToast(quip());
-      }catch(err){
-        if(!(err && err.name==="AbortError")) copied();
-      }
-    } else copied();
+    if(!navigator.share){ copied(); return Promise.resolve(); }
+    return navigator.share({text:shareTxt}).then(()=>{
+      countShare("share-text");
+      showToast(quip());
+    }, err=>{
+      if(err && err.name==="AbortError") countShareExact("share-cancel");
+      else copied();
+    });
   }
-  async function doShare(){
-    countShare("share");   // existing share-<mode> event, fired even if the sheet is dismissed
-    document.getElementById("endcard")?.classList.remove("show");
-    try{
-      let blob=null;
+  // The image is drawn when the card opens, not on the tap. iPhone Safari drops
+  // navigator.share if the click handler awaits a blob first, or if the result
+  // card is closed before the sheet appears. The link is already inside the text,
+  // so the share call does not also pass url — that combination throws on iOS.
+  let shareBlob=null;
+  let shareBlobReady=Promise.resolve();
+  function prepareShareImage(){
+    shareBlobReady=new Promise(resolve=>{
       try{
         const canvas=document.createElement("canvas");
         drawShareCard(canvas, card);
-        blob=await new Promise((res,rej)=>canvas.toBlob(b=>b?res(b):rej(new Error("png")), "image/png"));
-      }catch(e){ blob=null; }
+        canvas.toBlob(b=>{ shareBlob=b||null; resolve(); }, "image/png");
+      }catch(e){ shareBlob=null; resolve(); }
+    });
+  }
+  prepareShareImage();
+  async function doShare(){
+    countShare("share");   // existing share-<mode> event, fired even if the sheet is dismissed
+    try{
+      if(!shareBlob) await shareBlobReady;   // only wait if the card opened and the tap beat the encode
+      const blob=shareBlob;
       if(blob){
         try{
           const file=new File([blob], "charted.png", {type:"image/png"});
-          const url="https://"+card.link;
           if(navigator.canShare && navigator.canShare({files:[file]})){
             try{
-              await navigator.share({files:[file], text:shareTxt, url:url});
+              await navigator.share({files:[file], text:shareTxt});
               countShare("share-image");
+              countShareExact("share-image-sent");
               showToast(quip());
               return;
             }catch(err){
-              if(err && err.name==="AbortError") return;
+              if(err && err.name==="AbortError"){ countShareExact("share-cancel"); return; }
             }
           }
         }catch(e){}
       }
       await textFallback(blob);
     } finally {
-      autoScrollStory();   // after the sheet resolves or rejects, never while it is open
+      // Close and scroll only after the sheet has gone, so the tap still owns the share call.
+      document.getElementById("endcard")?.classList.remove("show");
+      autoScrollStory();
     }
   }
   document.getElementById("sharebtn").addEventListener("click", doShare);
