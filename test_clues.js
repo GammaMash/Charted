@@ -174,6 +174,26 @@ if (!shareTextSrc || !drawSrc) {
     bad.push({ tk: "draw", hit: "throw", text: String(e) });
   }
 }
+const doShareSrc = extractFunction(html, "doShare");
+const imageShareSrc = extractFunction(html, "shareAsImage");
+if (!doShareSrc || !imageShareSrc) {
+  bad.push({ tk: "share", hit: "handlers", text: "doShare or shareAsImage missing" });
+} else {
+  if (!/navigator\.share\(\{text:shareTxt\}\)/.test(doShareSrc))
+    bad.push({ tk: "doShare", hit: "text", text: doShareSrc });
+  if (/files\s*:/.test(doShareSrc) || /url\s*:/.test(doShareSrc))
+    bad.push({ tk: "doShare", hit: "extra", text: "main share must be text only" });
+  if (!doShareSrc.includes('countShare("share")') || !doShareSrc.includes('countShare("share-text")') || !doShareSrc.includes('"share-text-sent"') || !doShareSrc.includes('"share-cancel"'))
+    bad.push({ tk: "doShare", hit: "events", text: doShareSrc });
+  if (!doShareSrc.includes("autoScrollStory"))
+    bad.push({ tk: "doShare", hit: "scroll", text: "end card no longer closes into the story" });
+  if (!/navigator\.share\(\{files:\[file\], text:shareTxt\}\)/.test(imageShareSrc))
+    bad.push({ tk: "shareAsImage", hit: "files", text: imageShareSrc });
+  if (!imageShareSrc.includes('"share-image-sent"') || !imageShareSrc.includes("offerImageDownload"))
+    bad.push({ tk: "shareAsImage", hit: "fallback", text: imageShareSrc });
+  const links = html.split(">Share as image<").length - 1;
+  if (links !== 2) bad.push({ tk: "share", hit: "links", text: String(links) });
+}
 const rollSrc = ["nextRollover", "countdownLabel"].map(n => extractFunction(html, n)).join("\n");
 const roll = new Function(rollSrc + "\nreturn { nextRollover, countdownLabel };")();
 const at = new Date(2026, 10, 16, 15, 30, 0);
