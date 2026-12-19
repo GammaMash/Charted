@@ -70,6 +70,33 @@ SCENES = {
  "ZM":   "empty home office at dusk, laptop open to a blurred video call, ring light, no readable text, no logos",
  "BABA": "vast parcel warehouse at night, conveyor belts and cardboard boxes, warm orange light, no readable labels",
  "AIG":  "quiet insurance office at night, rows of empty desks, one lamp, rain on the windows, no readable text",
+ # --- batch 6 (2026-12-19)
+ "WFC":  "old stone bank hall at night, brass lamps and empty teller windows, no readable text, no logos",
+ "MRK":  "pharmaceutical research lab at night, glassware and cool blue light, no readable labels",
+ "BBY":  "electronics store aisle at night, glowing television wall, no readable signs, no logos",
+ "COP":  "oil pumpjacks on a dark plain at dusk, distant flare, no readable text",
+ "INTU": "quiet home office at night, laptop glow on a wooden desk, no readable text, no logos",
+ "VZ":   "cell tower above a dark city at night, red aircraft lights, no readable text",
+ "HUM":  "quiet clinic corridor at night, empty chairs, soft overhead light, no readable text",
+ "SOFI": "phone on a dark desk showing a blurred banking screen, no readable text, no logos",
+ "TXN":  "macro of analog chip wafers and gold bond wires, cool laboratory light",
+ "DPZ":  "pizza oven glow in a dark kitchen, no readable boxes, no logos",
+ "PANW": "network security operations room, wall of abstract traffic maps, no readable text",
+ "EL":   "cosmetics counter at night, glass bottles and soft gold light, no readable labels",
+ "LVS":  "empty casino resort lobby at night, warm gold light, no readable signage",
+ "MMM":  "industrial workshop at night, rolls of tape and abrasive sheets, no readable labels",
+ "HPE":  "enterprise server hall at night, rows of racks with green status lights, no readable text",
+ "COF":  "bank branch at night, card reader glow, empty lobby, no readable text, no logos",
+ "AMGN": "biotech clean room, stainless bioreactors, cool blue light, no readable labels",
+ "T":    "fiber junction room at night, cable trays and small status lights, no readable text",
+ "HPQ":  "print studio at night, large format printer and paper stacks, no readable text, no logos",
+ "XYZ":  "small shop counter at night, card terminal glow, no readable text, no logos",
+ # --- bosses 13–17 (2026-12-19)
+ "PTON": "dark home gym at night, stationary bike facing a glowing screen, no readable text, no logos",
+ "BB":   "early smartphone on a dark desk, small glowing keyboard, no readable text, no logos",
+ "SNAP": "phone camera glow in a dark room, soft yellow light, no readable text, no logos",
+ "TDOC": "laptop video visit in a dim living room, stethoscope on the table, no readable text",
+ "PLUG": "hydrogen fuel cell lab at night, steel tanks and cool green light, no readable labels",
 }
 
 def gen_scene(tk):

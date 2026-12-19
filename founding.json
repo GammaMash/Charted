@@ -1214,7 +1214,7 @@
       }
     ]
   },
-"ZM": {
+  "ZM": {
     "clue": "Founded in 2011",
     "founded": 2011,
     "sources": [
@@ -1241,6 +1241,256 @@
       {
         "year": 1919,
         "url": "https://en.wikipedia.org/wiki/American_International_Group"
+      }
+    ]
+  },
+  "WFC": {
+    "clue": "Founded in 1852",
+    "founded": 1852,
+    "sources": [
+      {
+        "year": 1852,
+        "url": "https://en.wikipedia.org/wiki/Wells_Fargo"
+      }
+    ]
+  },
+  "MRK": {
+    "clue": "Founded in 1891",
+    "founded": 1891,
+    "sources": [
+      {
+        "year": 1891,
+        "url": "https://en.wikipedia.org/wiki/Merck_%26_Co."
+      }
+    ]
+  },
+  "BBY": {
+    "clue": "Founded in 1966",
+    "founded": 1966,
+    "sources": [
+      {
+        "year": 1966,
+        "url": "https://en.wikipedia.org/wiki/Best_Buy"
+      }
+    ]
+  },
+  "COP": {
+    "clue": "Founded in 1875",
+    "founded": 1875,
+    "sources": [
+      {
+        "year": 1875,
+        "url": "https://en.wikipedia.org/wiki/ConocoPhillips"
+      }
+    ]
+  },
+  "INTU": {
+    "clue": "Founded in 1983",
+    "founded": 1983,
+    "sources": [
+      {
+        "year": 1983,
+        "url": "https://en.wikipedia.org/wiki/Intuit"
+      }
+    ]
+  },
+  "VZ": {
+    "clue": "Founded in 1983",
+    "founded": 1983,
+    "sources": [
+      {
+        "year": 1983,
+        "url": "https://en.wikipedia.org/wiki/Verizon"
+      }
+    ]
+  },
+  "HUM": {
+    "clue": "Founded in 1961",
+    "founded": 1961,
+    "sources": [
+      {
+        "year": 1961,
+        "url": "https://en.wikipedia.org/wiki/Humana"
+      }
+    ]
+  },
+  "SOFI": {
+    "clue": "Founded in 2011",
+    "founded": 2011,
+    "sources": [
+      {
+        "year": 2011,
+        "url": "https://en.wikipedia.org/wiki/SoFi"
+      }
+    ]
+  },
+  "TXN": {
+    "clue": "Founded in 1930",
+    "founded": 1930,
+    "sources": [
+      {
+        "year": 1930,
+        "url": "https://en.wikipedia.org/wiki/Texas_Instruments"
+      }
+    ]
+  },
+  "DPZ": {
+    "clue": "Founded in 1960",
+    "founded": 1960,
+    "sources": [
+      {
+        "year": 1960,
+        "url": "https://en.wikipedia.org/wiki/Domino%27s"
+      }
+    ]
+  },
+  "PANW": {
+    "clue": "Founded in 2005",
+    "founded": 2005,
+    "sources": [
+      {
+        "year": 2005,
+        "url": "https://en.wikipedia.org/wiki/Palo_Alto_Networks"
+      }
+    ]
+  },
+  "EL": {
+    "clue": "Founded in 1946",
+    "founded": 1946,
+    "sources": [
+      {
+        "year": 1946,
+        "url": "https://en.wikipedia.org/wiki/Est%C3%A9e_Lauder_Companies"
+      }
+    ]
+  },
+  "LVS": {
+    "clue": "Founded in 1988",
+    "founded": 1988,
+    "sources": [
+      {
+        "year": 1988,
+        "url": "https://en.wikipedia.org/wiki/Las_Vegas_Sands"
+      }
+    ]
+  },
+  "MMM": {
+    "clue": "Founded in 1902",
+    "founded": 1902,
+    "sources": [
+      {
+        "year": 1902,
+        "url": "https://en.wikipedia.org/wiki/3M"
+      }
+    ]
+  },
+  "HPE": {
+    "clue": "Founded in 2015",
+    "founded": 2015,
+    "sources": [
+      {
+        "year": 2015,
+        "url": "https://en.wikipedia.org/wiki/Hewlett_Packard_Enterprise"
+      }
+    ]
+  },
+  "COF": {
+    "clue": "Founded in 1994",
+    "founded": 1994,
+    "sources": [
+      {
+        "year": 1994,
+        "url": "https://en.wikipedia.org/wiki/Capital_One"
+      }
+    ]
+  },
+  "AMGN": {
+    "clue": "Founded in 1980",
+    "founded": 1980,
+    "sources": [
+      {
+        "year": 1980,
+        "url": "https://en.wikipedia.org/wiki/Amgen"
+      }
+    ]
+  },
+  "T": {
+    "clue": "Founded in 1885",
+    "founded": 1885,
+    "sources": [
+      {
+        "year": 1885,
+        "url": "https://en.wikipedia.org/wiki/AT%26T"
+      }
+    ]
+  },
+  "HPQ": {
+    "clue": "Founded in 2015",
+    "founded": 2015,
+    "sources": [
+      {
+        "year": 2015,
+        "url": "https://en.wikipedia.org/wiki/HP_Inc."
+      }
+    ]
+  },
+  "XYZ": {
+    "clue": "Founded in 2009",
+    "founded": 2009,
+    "sources": [
+      {
+        "year": 2009,
+        "url": "https://en.wikipedia.org/wiki/Block,_Inc."
+      }
+    ]
+  },
+  "PTON": {
+    "clue": "Founded in 2012",
+    "founded": 2012,
+    "sources": [
+      {
+        "year": 2012,
+        "url": "https://en.wikipedia.org/wiki/Peloton_Interactive"
+      }
+    ]
+  },
+  "BB": {
+    "clue": "Founded in 1984",
+    "founded": 1984,
+    "sources": [
+      {
+        "year": 1984,
+        "url": "https://en.wikipedia.org/wiki/BlackBerry_Limited"
+      }
+    ]
+  },
+  "SNAP": {
+    "clue": "Founded in 2011",
+    "founded": 2011,
+    "sources": [
+      {
+        "year": 2011,
+        "url": "https://en.wikipedia.org/wiki/Snap_Inc."
+      }
+    ]
+  },
+  "TDOC": {
+    "clue": "Founded in 2002",
+    "founded": 2002,
+    "sources": [
+      {
+        "year": 2002,
+        "url": "https://en.wikipedia.org/wiki/Teladoc_Health"
+      }
+    ]
+  },
+  "PLUG": {
+    "clue": "Founded in 1997",
+    "founded": 1997,
+    "sources": [
+      {
+        "year": 1997,
+        "url": "https://en.wikipedia.org/wiki/Plug_Power"
       }
     ]
   }

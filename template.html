@@ -503,7 +503,7 @@ const DEV = new URLSearchParams(location.search).has("dev");   // ?dev=1 unlocks
 const SHARE_URL = "chartedgame.com";
 const MAXG = 6;
 const EPOCH = "2026-07-20";   // public launch day = puzzle #1; one puzzle per LOCAL calendar day
-const VERSION = "2026-12-14a";  // bump on any game-logic change; version.txt must match — forces returning players off a stale cached build
+const VERSION = "2026-12-19a";  // bump on any game-logic change; version.txt must match — forces returning players off a stale cached build
 const U = DATA.universe, ORD = DATA.bucketOrder, PUZ = DATA.puzzles;
 const BOSSES = DATA.bosses || [];
 const BOSS_EPOCH = "2026-08-02";   // first boss Sunday; bosses rotate weekly from here
@@ -549,8 +549,14 @@ function dayNumber(){ return daysSinceEpoch()+1; }   // launch day = #1; monoton
 // date through the day before BATCH5.start stays the puzzle it already was. From BATCH5.start
 // the next authored charts play first, one per non-Sunday; then the lap batch 4 was about to
 // resume plays out, with the batch-5 charts at the back; later laps cover the whole queue.
+// Batch 6 chains the same way. Before BATCH6.start the batch-5 scheduler is frozen — its
+// length is BATCH6.from, not "however many puzzles got appended" — so every date through
+// the day before BATCH6.start stays the puzzle it already was. From BATCH6.start the next
+// authored charts play first, one per non-Sunday; then the lap batch 5 was about to resume
+// plays out, with the batch-6 charts at the back; later laps cover the whole queue.
 const BATCH4 = {start:"2026-11-04", from:72};
 const BATCH5 = {start:"2026-11-27", from:92};
+const BATCH6 = {start:"2026-12-21", from:112};
 function shuffledLap(n, seed){
   const ord=[...Array(n).keys()];
   let sd=(seed*2654435761) % 2147483647 || 1;
@@ -596,20 +602,47 @@ function batch4PuzzleIndex(){
   }
   return laps[lap][d2%n];
 }
-function todaysPuzzleIndex(){
+// Pre-batch-6 scheduler. The batch length is frozen at BATCH6.from so appending
+// later charts cannot change a date before BATCH6.start. Its resume branch is the
+// lap that was about to start on the morning batch 5's 20 charts ran out.
+function batch5PuzzleIndex(){
   const [cy,cm,cd]=BATCH5.start.split("-").map(Number);
   const cut=new Date(cy,cm-1,cd), t=gameNow(); t.setHours(0,0,0,0);
   if(Math.round((t-cut)/86400000)<0) return batch4PuzzleIndex();
   const c=Math.round((t-cut)/86400000);
-  const nb=PUZ.length-BATCH5.from;
+  const nb=BATCH6.from-BATCH5.from;
   let k=0, e=0;
   for(let i=0;i<c;i++){ const x=new Date(cy,cm-1,cd+i); if(x.getDay()!==0) k++; }
   if(k<nb) return BATCH5.from+k;          // batch 5, authored order, never on a Sunday
   for(let n2=0;n2<nb;e++){ const x=new Date(cy,cm-1,cd+e); if(x.getDay()!==0) n2++; }
-  // First lap is every pre-batch-5 puzzle once (the lap that was about to resume), then the
-  // new charts last so they don't come back inside 30 days. Later laps shuffle the whole queue.
-  const d2=c-e, n=PUZ.length;
+  const d2=c-e, n=BATCH6.from;
   const laps=[[...batch4ResumeLap(), ...Array.from({length:nb},(_,i)=>BATCH5.from+i)]];
+  const lap=Math.floor(d2/n);
+  for(let j=1;j<=lap;j++){
+    const base=shuffledLap(n, 100+j), tail=new Set(laps[j-1].slice(-30));
+    laps.push([...base.filter(x=>!tail.has(x)), ...base.filter(x=>tail.has(x))]);
+  }
+  return laps[lap][d2%n];
+}
+// The lap batch 5 resumes on BATCH6.start: every pre-batch-6 puzzle once, batch 5 last.
+function batch5ResumeLap(){
+  const nb=BATCH6.from-BATCH5.from;
+  return [...batch4ResumeLap(), ...Array.from({length:nb},(_,i)=>BATCH5.from+i)];
+}
+function todaysPuzzleIndex(){
+  const [cy,cm,cd]=BATCH6.start.split("-").map(Number);
+  const cut=new Date(cy,cm-1,cd), t=gameNow(); t.setHours(0,0,0,0);
+  if(Math.round((t-cut)/86400000)<0) return batch5PuzzleIndex();
+  const c=Math.round((t-cut)/86400000);
+  const nb=PUZ.length-BATCH6.from;
+  let k=0, e=0;
+  for(let i=0;i<c;i++){ const x=new Date(cy,cm-1,cd+i); if(x.getDay()!==0) k++; }
+  if(k<nb) return BATCH6.from+k;          // batch 6, authored order, never on a Sunday
+  for(let n2=0;n2<nb;e++){ const x=new Date(cy,cm-1,cd+e); if(x.getDay()!==0) n2++; }
+  // First lap is the lap batch 5 was about to resume, then the new charts last.
+  // Later laps shuffle the whole queue.
+  const d2=c-e, n=PUZ.length;
+  const laps=[[...batch5ResumeLap(), ...Array.from({length:nb},(_,i)=>BATCH6.from+i)]];
   const lap=Math.floor(d2/n);
   for(let j=1;j<=lap;j++){
     const base=shuffledLap(n, 100+j), tail=new Set(laps[j-1].slice(-30));
@@ -638,7 +671,17 @@ function bossIndex(){
   const w=Math.floor(Math.round((t-e)/86400000)/7);
   const [cy,cm,cd]=BOSS_CUTOVER.split("-").map(Number);
   if(t<new Date(cy,cm-1,cd)) return ((w%BOSS_LEN_BEFORE)+BOSS_LEN_BEFORE)%BOSS_LEN_BEFORE;
-  return ((w+5)%BOSSES.length+BOSSES.length)%BOSSES.length;
+  // Through Dec 20 2026 the 12-boss map stays frozen, so Dec 20 remains CSCO.
+  // Dec 27 plays the first of five new bosses, in order, then the full set of 17
+  // rotates from the top. Appending alone would have rewritten every Sunday
+  // after Nov 22, because the old formula takes the length of BOSSES.
+  const BOSS_CUTOVER_2 = "2026-12-27", BOSS_LEN_MID = 12, BOSS_NEW = 5;
+  const [y2,m2,d2]=BOSS_CUTOVER_2.split("-").map(Number);
+  const cut2=new Date(y2,m2-1,d2);
+  if(t<cut2) return ((w+5)%BOSS_LEN_MID+BOSS_LEN_MID)%BOSS_LEN_MID;
+  const w2=Math.floor(Math.round((t-cut2)/86400000)/7);
+  if(w2<BOSS_NEW) return BOSS_LEN_MID+w2;
+  return ((w2-BOSS_NEW)%BOSSES.length+BOSSES.length)%BOSSES.length;
 }
 // Honor ?d= only after the schedule functions exist. Dev mode never replays.
 if(!DEV) ARCHIVE_DATE = archiveDateFrom(new URLSearchParams(location.search).get("d"), new Date());

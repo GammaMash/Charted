@@ -20,7 +20,7 @@ SHARES_M = { tk: m for tk, m in {
  "UPST":90,"AFRM":320,"CHWY":415,"WEN":205,"RKLB":500,"SPOT":200,"SHOP":1290,"ARM":1050,"NVO":4450,
  "SNOW":335,"NET":340,"RBLX":650,"CVNA":210,"MRNA":385,"HIMS":215,"MARA":350,"RIOT":350,"BBAI":250,
  "NIO":2100,"QUBT":140,"ROKU":145,"MRVL":866,"ANET":1256,"SMCI":590,"DKNG":490,"SBUX":1130,"LULU":120,
- "ZM":294,"BABA":1858,
+ "ZM":294,"BABA":1858,"PTON":446,"BB":586,"SNAP":1727,"TDOC":182,"PLUG":1398,
 }.items() }
 def bucket(cap_b):
     if cap_b >= 200: return "MEGA"
@@ -198,6 +198,28 @@ HAND = {
  "UPST": (lambda t: t < -20,       "Upstart popped into December, crashed in February, and after a limp summer is back at its low."),
  "NET":  (lambda t: t > 25,        "Cloudflare shook off an April dip, climbed to an October high, and has eased off that peak without giving the year back."),
  "CEG":  (lambda t: -45 < t < 8,   "Constellation Energy peaked at the end of last year, bottomed in June, and has won back only part of the drop."),
+ # --- batch 6 (2026-12-19). Same contract as batch 5: present tense, loose band on the
+ # --- 12-month return, no hand-written figures (the computed stat line is appended).
+ "WFC":  (lambda t: t < -5,        "Wells Fargo peaked in January, bottomed in May, and has won back only part of that drop."),
+ "MRK":  (lambda t: t > 15,        "Merck climbed from the start of the window to an August high and is still well above where the year began."),
+ "BBY":  (lambda t: t > 10,        "Best Buy bottomed in May, ripped higher in one late-May week, and is sitting near its November high."),
+ "COP":  (lambda t: t > 15,        "ConocoPhillips climbed to an October high and has given some of that gain back since."),
+ "INTU": (lambda t: t < -30,       "Intuit fell from a December high to a June low and has stayed near the bottom of that range."),
+ "VZ":   (lambda t: t > 10,        "Verizon climbed from a January low to a March high and has held most of that gain."),
+ "HUM":  (lambda t: t > 20,        "Humana dropped hard in January, bottomed in March, and then climbed to a November high."),
+ "SOFI": (lambda t: t < -25,       "SoFi started the window near its high and slid to a November low."),
+ "TXN":  (lambda t: t > 30,        "Texas Instruments climbed from the start of the window to a June high and is still near the top."),
+ "DPZ":  (lambda t: t < 0,         "Domino's started at its high and slid to a September low, with only a partial bounce since."),
+ "PANW": (lambda t: t > 50,        "Palo Alto Networks dipped in March, then climbed to a 12-month high at the end of the window."),
+ "EL":   (lambda t: abs(t) < 15,   "Estée Lauder dropped hard in March, then worked its way back to about where the year started."),
+ "LVS":  (lambda t: t < -20,       "Las Vegas Sands started at its high and slid to a low at the end of the window."),
+ "MMM":  (lambda t: t > 0,         "3M dipped in March, then climbed to a November high."),
+ "HPE":  (lambda t: t > 30,        "Hewlett Packard Enterprise bottomed in January, ripped to an October high, and gave back a chunk in one October week."),
+ "COF":  (lambda t: t < -10,       "Capital One started near its high and slid to a December low."),
+ "AMGN": (lambda t: t > 15,        "Amgen climbed from a January low to a November high."),
+ "T":    (lambda t: abs(t) < 15,   "AT&T rose to a March high, bottomed in June, and finished near where the window started."),
+ "HPQ":  (lambda t: t > 5,         "HP bottomed in April, climbed to a September high, and has eased off that peak."),
+ "XYZ":  (lambda t: abs(t) < 30,   "Block bottomed in February, climbed to a November high, and has given some of that gain back."),
 }
 
 
@@ -231,7 +253,12 @@ QUEUE = ["GM","AAPL","TSLA","NFLX","MU","SBUX","KO","DIS","INTC","NKE",
          # --- to start. Ordered so no two adjacent names share a sector — the casinos,
          # --- the tech names, the two drugmakers and the two payments names stay apart.
          "ANET","OKLO","EBAY","IONQ","ABBV","WYNN","LUV","NOW","TSN","MGM",
-         "ARM","CCL","MA","SNOW","LCID","BKNG","REGN","UPST","NET","CEG"]
+         "ARM","CCL","MA","SNOW","LCID","BKNG","REGN","UPST","NET","CEG",
+         # --- appended 2026-12-19: batch 6. template.html BATCH6 plays these 20 first,
+         # --- one per non-Sunday from 2026-12-21, then resumes the lap batch 5 was about
+         # --- to start. Order is the authored order.
+         "WFC","MRK","BBY","COP","INTU","VZ","HUM","SOFI","TXN","DPZ",
+         "PANW","EL","LVS","MMM","HPE","COF","AMGN","T","HPQ","XYZ"]
 
 def story(tk, ys, ds):
     tot, big, dd = stats(ys)
@@ -390,13 +417,24 @@ def _sched_dates():
         d = epoch + _dt.timedelta(days=i)
         if d.weekday() != 6 or d < boss_epoch:   # Sundays are replaced by the boss
             daily.setdefault(tk, []).append(d)
-    boss = {}                                    # ticker -> [Sundays it plays in cycle 0]
-    for w in range(len(BOSSES)):
-        b = BOSSES[w]["answer"]
-        d = boss_epoch + _dt.timedelta(days=7 * w)
-        while d.weekday() != 6:
-            d += _dt.timedelta(days=1)
-        boss.setdefault(b, []).append(d)
+    boss = {}                                    # ticker -> [Sundays it plays]
+    # Same cutovers as bossIndex() in template.html. A plain enumerate would put
+    # a newly appended boss on an early Sunday and miss the real date.
+    cut1 = _dt.date(2026, 11, 22)
+    cut2 = _dt.date(2026, 12, 27)
+    d = boss_epoch
+    while d.weekday() != 6:
+        d += _dt.timedelta(days=1)
+    for w in range(40):
+        if d < cut1:
+            idx = w % 9
+        elif d < cut2:
+            idx = (w + 5) % 12
+        else:
+            w2 = (d - cut2).days // 7
+            idx = 12 + w2 if w2 < 5 else (w2 - 5) % len(BOSSES)
+        boss.setdefault(BOSSES[idx]["answer"], []).append(d)
+        d += _dt.timedelta(days=7)
     return daily, boss
 
 if BOSSES:
