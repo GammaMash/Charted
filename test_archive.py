@@ -68,16 +68,15 @@ def test_accept_gate():
 
 def _same_except_new_bosses(new, old):
     """Sundays before Nov 22 2026 stay on the length-9 map. From that Sunday
-    the boss ticker may change. bossIndex() is also evaluated on weekdays, so
-    its index can differ after the cutover even when that day is not a boss.
-    The daily puzzle, the day number, and the boss flag never move."""
+    the boss ticker may differ from the older golden file. Daily puzzles stay
+    put through Dec 20 2026. From Dec 21 the daily may change, and from Dec 27
+    the Sunday boss may change. The day number and the boss flag never move."""
     if new["d"] < "2026-11-22":
         return new == old
-    keep = ("d", "i", "boss", "day")
-    if not all(new[k] == old[k] for k in keep):
+    if new.get("day") != old.get("day") or new.get("boss") != old.get("boss") or new.get("d") != old.get("d"):
         return False
-    if not new.get("boss") and new["t"] != old["t"]:
-        return False
+    if new["d"] < "2026-12-21" and not new.get("boss"):
+        return new.get("t") == old.get("t") and new.get("i") == old.get("i")
     return True
 
 
@@ -96,7 +95,14 @@ def test_boss_cutover():
     assert rows["2026-11-29"]["t"] == "BABA" and rows["2026-11-29"]["b"] == 10
     assert rows["2026-12-06"]["t"] == "AIG" and rows["2026-12-06"]["b"] == 11
     assert rows["2026-12-13"]["t"] == "GME" and rows["2026-12-13"]["b"] == 0
-    print("boss cutover ok · through Nov 15 unchanged · Nov 22 ZM, Nov 29 BABA, Dec 6 AIG")
+    assert rows["2026-12-20"]["t"] == "CSCO" and rows["2026-12-20"]["b"] == 1
+    assert rows["2026-12-27"]["t"] == "PTON" and rows["2026-12-27"]["b"] == 12
+    assert rows["2027-01-03"]["t"] == "BB" and rows["2027-01-03"]["b"] == 13
+    assert rows["2027-01-10"]["t"] == "SNAP" and rows["2027-01-10"]["b"] == 14
+    assert rows["2027-01-17"]["t"] == "TDOC" and rows["2027-01-17"]["b"] == 15
+    assert rows["2027-01-24"]["t"] == "PLUG" and rows["2027-01-24"]["b"] == 16
+    assert rows["2027-01-31"]["t"] == "GME" and rows["2027-01-31"]["b"] == 0
+    print("boss cutover ok · through Dec 20 unchanged · Dec 27 PTON, then BB, SNAP, TDOC, PLUG")
 
 
 def test_schedule_unchanged():
@@ -115,6 +121,16 @@ def test_schedule_unchanged():
     for a, b in zip(got, prefix):
         if not _same_except_new_bosses(a, b):
             raise SystemExit(f"pre-batch5 date changed on {a['d']}: now {a} was {b}")
+    # Dates through Dec 20, the day before batch 6, must match the schedule captured
+    # before this batch. Dec 20 stays CSCO.
+    before = {r["d"]: r for r in json.load(open(os.path.join(D, "test", "schedule_through_2026-12-20.json"), encoding="utf-8"))}
+    for r in got:
+        if r["d"] > "2026-12-20":
+            break
+        if r != before[r["d"]]:
+            raise SystemExit(f"pre-batch6 date changed on {r['d']}: now {r} was {before[r['d']]}")
+    assert got[[r["d"] for r in got].index("2026-12-21")]["t"] == "WFC"
+    assert got[[r["d"] for r in got].index("2027-01-12")]["t"] == "XYZ"
     consts = json.loads(run_node(["consts"]))
     n = consts["puzzles"]
     # A lap is n calendar days containing every puzzle index once. The batch intros
@@ -264,13 +280,13 @@ def test_home_links_archive():
         text = open(os.path.join(D, name), encoding="utf-8").read()
         assert 'href="/archive/"' in text, name
         assert "function gameNow()" in text, name
-        assert 'const VERSION = "2026-12-14a"' in text, name
+        assert 'const VERSION = "2026-12-19a"' in text, name
         assert 'name="description" content="CHARTED is a free daily stock chart game.' in text, name
         assert 'application/ld+json' in text, name
         assert '"@type": "WebApplication"' in text, name
         assert '"price": "0"' in text, name
         assert '"operatingSystem": "Any"' in text, name
-    assert open(os.path.join(D, "version.txt"), encoding="utf-8").read().strip() == "2026-12-14a"
+    assert open(os.path.join(D, "version.txt"), encoding="utf-8").read().strip() == "2026-12-19a"
 
 
 def main():

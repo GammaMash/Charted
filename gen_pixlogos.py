@@ -28,6 +28,8 @@ WORDMARKS = {
     "IBM", "INTC", "JNJ", "JPM", "KO", "LCID", "LLY", "LOW", "MARA", "MRVL",
     "MS", "MSTR", "MU", "NOW", "ORCL", "OXY", "PG", "RBLX", "ROKU", "SMCI",
     "SNDK", "TTWO", "UBER", "ULTA", "UPS", "V", "WYNN", "YUM", "ZM", "AIG",
+    "WFC", "BBY", "INTU", "HUM", "SOFI", "EL", "MMM", "HPE", "COF", "AMGN",
+    "HPQ", "PLUG", "TDOC",
 }
 # Still a readable word at 16 cells, so the last stage is lower.
 LOWER = {"DELL": 10, "IBM": 12}
